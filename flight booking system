@@ -1,0 +1,123 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <utility>
+using namespace std;
+class Flight {
+public:
+    string number, from, to, time;
+    int seats;
+    Flight(string n, string f, string t, string tm, int s) {
+        number = n;
+        from = f;
+        to = t;
+        time = tm;
+        seats = s;
+    }
+    void show() {
+        cout << "Flight: " << number
+             << " | " << from << " -> " << to
+             << " | Time: " << time
+             << " | Seats: " << seats << "\n";
+    }
+};
+class Passenger {
+public:
+    string name, passport;
+    int age;
+    Passenger(string n, int a, string p) {
+        name = n;
+        age = a;
+        passport = p;
+    }
+    void show() {
+        cout << "Name: " << name
+             << " | Age: " << age
+             << " | Passport: " << passport << "\n";
+    }
+};
+class BookingSystem {
+    vector<Flight> flights;
+    vector< pair<Passenger, Flight> > bookings;
+public:
+    void addFlight(Flight f) {
+        flights.push_back(f);
+    }
+    void showFlights() {
+        cout << "\nAvailable Flights:\n";
+        for (int i = 0; i < flights.size(); i++) {
+            cout << "[" << i + 1 << "] ";
+            flights[i].show();
+        }
+    }
+    void book(int index, Passenger p) {
+        if (index < 1 || index > flights.size()) {
+            cout << "Invalid flight.\n";
+            return;
+        }
+        Flight &f = flights[index - 1];
+        if (f.seats > 0) {
+            f.seats--;
+            bookings.push_back(make_pair(p, f));
+            cout << "\nBooking Successful!\n";
+            p.show();
+            f.show();
+        } else {
+            cout << "No seats available.\n";
+        }
+    }
+    void showBookings() {
+        cout << "\nAll Bookings:\n";
+        for (size_t i = 0; i < bookings.size(); i++) {
+            bookings[i].first.show();
+            bookings[i].second.show();
+            cout << "---------------------\n";
+        }
+    }
+};
+int main() {
+    BookingSystem sys;
+    sys.addFlight(Flight("AI101", "Delhi", "Mumbai", "10:00 AM", 5));
+    sys.addFlight(Flight("BA202", "Chennai", "Bangalore", "2:00 PM", 3));
+    sys.addFlight(Flight("LH303", "Hyderabad", "Kolkata", "6:00 PM", 2));
+    int choice;
+    do {
+        cout << "\n--- Flight Booking Menu ---\n";
+        cout << "1. Show Flights\n";
+        cout << "2. Book Flight\n";
+        cout << "3. Show Bookings\n";
+        cout << "4. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+        if (choice == 1) {
+            sys.showFlights();
+        }
+        else if (choice == 2) {
+            string name, passport;
+            int age, f;
+            cin.ignore();
+            cout << "Name: ";
+            getline(cin, name);
+            cout << "Age: ";
+            cin >> age;
+            cout << "Passport: ";
+            cin >> passport;
+            sys.showFlights();
+            cout << "Select flight: ";
+            cin >> f;
+            sys.book(f, Passenger(name, age, passport));
+        }
+        else if (choice == 3) {
+            sys.showBookings();
+        }
+        else if (choice == 4) {
+            cout << "Goodbye!\n";
+        }
+        else {
+            cout << "Invalid choice.\n";
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
